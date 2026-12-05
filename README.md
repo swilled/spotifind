@@ -6,7 +6,7 @@ SpotiFIND recommends songs similar to a track you choose. It uses nine audio fea
 
 ## 1. Set up and run the app
 
-Download the [SpotiFIND Final Submission ZIP](https://github.com/swilled/spotifind/blob/a262b01/SpotiFIND%20Final%20Submission.zip) and extract it to a writable folder. Open a terminal in the extracted `SpotiFIND` folder, then use **Python 3.12**. Internet access is needed to install packages. The dataset and tag cache are included, so running the app requires no API key or external account.
+Download the [SpotiFIND Final Submission ZIP](https://github.com/swilled/spotifind/blob/main/SpotiFIND%20Final%20Submission.zip) and extract it to a writable folder. Open a terminal in the extracted `SpotiFIND` folder, then use **Python 3.12**. Internet access is needed to install packages. The dataset and tag cache are included, so running the app requires no API key or external account.
 
 **Windows (PowerShell)**
 
@@ -42,7 +42,13 @@ Use the same virtual environment as above. In the commands below, use `.\.venv\S
 
 - **Command-line recommender.** Run `python scripts/similar_songs_demo.py` from the project folder. Enter `Gorillaz` and `Feel Good Inc.` at the prompts. It prints five recommendations.
 - **Data audit.** Run `python -m pip install -r requirements-reproduction.txt`, then `python -m nbconvert --to html --execute notebooks/data_audit.ipynb`. Open the generated notebooks/data_audit.html in a web browser to see the counts and charts. The audit runs independently of the app. Its early similarity example uses six min-max scaled features.
-- **Optional Last.fm cache regeneration.** Install `requirements-reproduction.txt` and supply your own Last.fm key as `API_KEY` in a local `.env` file next to this README. Run `python scripts/tags.py` to fill missing artists. For a full refresh, back up the bundled `cache.json` and move it out of the project folder before running the script. Current Last.fm tags can differ from the submitted snapshot and change recommendations.
+## Last.fm API and the saved tag cache
+
+The project uses Last.fm's `artist.getTopTags` endpoint to add musical style information to the nine audio features. The cache-building script requests tags for each uncached artist over HTTPS. It keeps tags with a Last.fm count of at least 20, filters out broad labels such as “seen live,” and saves the remaining lowercase tags in `cache.json` as a mapping from artist names to tag lists. The submitted cache covers all 2,074 artist labels. Some artists have empty tag lists.
+
+Only the cache-building script uses the API key. It reads `API_KEY` from the environment or a local `.env` file. Keep real keys out of Git and the submission ZIP. The cache contains public tag data and no credentials. The script reports request failures without printing the request URL. The app reads the cache locally, so recommendations use the submitted snapshot without sending live API requests.
+
+To regenerate the cache from the extracted ZIP, install `requirements-reproduction.txt`, set `API_KEY` to your own Last.fm API key, and run `python scripts/tags.py`. The script fills missing artists. For a full refresh, back up `cache.json` and move it out of the project folder before running the script. Current Last.fm tags can differ from the submitted snapshot and change recommendations.
 
 ## Methods and results
 
