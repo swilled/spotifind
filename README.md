@@ -10,16 +10,15 @@ Spotifind is a music recommendation project. Its Streamlit app recommends songs 
 - `scripts/` contains the Streamlit app, recommendation logic, and demo.
 - `docs/possible project questions.md` lists project question ideas.
 - `docs/similar songs app.md` describes the song picker and recommender.
-- cache.json and .env are not included in the repository. See Setup.
 
 ## Run the app
-Go to last.fm/join if you do not already have an account and create a music API Key by going to last.fm/api, selecting "Get an API account." Submit the application form to receive your API key. Store this key in the .env file as API_KEY.
-
 Install the Python dependencies:
 
 ```sh
 python -m pip install pandas streamlit scikit-learn sqlalchemy werkzeug
 ```
+
+Go to last.fm/join if you do not already have an account and create a music API Key by going to last.fm/api, selecting "Get an API account." Submit the application form to receive your API key. Store this key in the .env file as API_KEY.
 
 From the project folder, start the app from `scripts` so its relative paths can find the dataset:
 
@@ -28,7 +27,7 @@ cd scripts
 streamlit run main.py
 ```
 
-Create an account or log in, choose an artist and track on the Recommender page, then save tracks you like. Saved tracks are stored per username in the local SQLite database `scripts/my_database.db`. The Saved Songs page lets you remove tracks, and the User Likes page compares a preference model with a random-ranking baseline after at least six saved tracks are available.
+Create an account or log in, choose an artist and track on the Recommender page, then save tracks you like. Saved tracks are stored per username in the local SQLite database `scripts/my_database.db`, which is created automatically the first time you run the app. The Saved Songs page lets you remove tracks, and the User Likes page compares a preference model with a random-ranking baseline after at least six saved tracks are available.
 
 ## How recommendations work
 
