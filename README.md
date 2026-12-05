@@ -1,52 +1,63 @@
-# Spotifind
+# SpotiFIND
 
-Spotifind is a music recommendation project. Its Streamlit app recommends songs by audio features, lets users save tracks, and uses saved tracks to estimate which recommendations fit a user's taste.
+SpotiFIND recommends songs similar to a track you choose. It uses nine audio features and artist tags from Last.fm to rank tracks. It also uses the tracks you save to estimate how well recommendations fit your taste.
 
-## Project files
+## 1. Set up and run the app
 
-- `cleaned_dataset.csv` contains track metadata, audio features, and Spotify and YouTube engagement data.
-- `Spotifind.ipynb` is the group's main project notebook.
-- `notebooks/data_audit.ipynb` checks missing values and duplicate tracks and creates charts.
-- `scripts/` contains the Streamlit app, recommendation logic, and demo.
-- `docs/possible project questions.md` lists project question ideas.
-- `docs/similar songs app.md` describes the song picker and recommender.
+Download the [SpotiFIND Final Submission ZIP](https://github.com/swilled/spotifind/blob/a262b01/SpotiFIND%20Final%20Submission.zip) and extract it to a writable folder. Open a terminal in the extracted `SpotiFIND` folder, then use **Python 3.12**. Internet access is needed to install packages. The dataset and tag cache are included, so running the app requires no API key or external account.
 
-## Run the app
-Install the Python dependencies:
+**Windows (PowerShell)**
 
-```sh
-python -m pip install pandas streamlit scikit-learn sqlalchemy werkzeug
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run scripts/main.py
 ```
 
-Go to last.fm/join if you do not already have an account and create a music API Key by going to last.fm/api, selecting "Get an API account." Submit the application form to receive your API key. Store this key in the .env file as API_KEY.
-
-From the project folder, start the app from `scripts` so its relative paths can find the dataset:
+**macOS or Linux**
 
 ```sh
-cd scripts
-streamlit run main.py
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m streamlit run scripts/main.py
 ```
 
-Create an account or log in, choose an artist and track on the Recommender page, then save tracks you like. Saved tracks are stored per username in the local SQLite database `scripts/my_database.db`, which is created automatically the first time you run the app. The Saved Songs page lets you remove tracks, and the User Likes page compares a preference model with a random-ranking baseline after at least six saved tracks are available.
+Open the **Local URL** printed in the terminal. It usually opens automatically at http://localhost:8501. Keep the terminal open while testing. Press **Ctrl+C** there to stop the app.
 
-## How recommendations work
+## 2. Try the app
 
-The recommender drops tracks missing any of nine audio features: danceability, energy, acousticness, valence, tempo, loudness, speechiness, instrumentalness, and liveness. It clips extreme feature values at the 1st and 99th percentiles, z-scores the features, and applies smaller weights to tempo and liveness and a larger weight to loudness. It also adds artist genre tags from `cache.json`, weighted more heavily than individual audio features. The nearest tracks by Euclidean distance are returned, with duplicate track rows combined. The displayed match percentage is a distance-based ranking aid, not a probability that someone will like a song.
+1. Open **Sign up**, enter a local test username and password, and click **Enter**. The app opens the **Recommender** page.
+2. Select **Gorillaz**, then **Feel Good Inc.** The first recommendation should be **Dirty Harry**, with a match near 70%.
+3. Move **Number of similar songs** to **10**. Select six distinct rows using the checkboxes in the recommendations table, then click **Save selected**. The **Saved Songs** page opens and shows the selected tracks.
+4. Open **User Likes** in the sidebar. It displays saved-track features, ranks for the first holdout split, and a summary comparing the one-class SVM with a random ranking across 20 splits.
+5. Return to **Recommender** to see the preference score alongside the match percentage. In **Saved Songs**, you can select a row and click **Remove Selected Songs**. Use **Logout** in the sidebar to return to the login screen.
 
-The app also scores recommendations against a user's saved tracks with a one-class SVM. The User Likes page repeatedly holds out part of the saved set, ranks the held-out tracks among candidates, and compares their average percentile rank with a random baseline. This is a small-data evaluation, not proof that the model predicts listening preferences reliably.
+The app creates `scripts/my_database.db` on first launch. Your local account and saved tracks persist across launches. If the app cannot find the dataset, cache, or logo, check that the ZIP was fully extracted and that its folder structure is intact.
 
-The current repository does not include `cache.json`; the recommender needs that artist-to-tags JSON file alongside `cleaned_dataset.csv` to start. These files will be created once you run the program and add tracks to 'Saved Songs.'
+## 3. Run the supporting code
 
-## Run the command-line demo
+Use the same virtual environment as above. In the commands below, use `.\.venv\Scripts\python.exe` on Windows or `.venv/bin/python` on macOS or Linux in place of `python` if the environment is inactive.
 
-With the same dependencies and `cache.json` in place, run from `scripts`:
+- **Command-line recommender.** Run `python scripts/similar_songs_demo.py` from the project folder. Enter `Gorillaz` and `Feel Good Inc.` at the prompts. It prints five recommendations.
+- **Data audit.** Run `python -m pip install -r requirements-reproduction.txt`, then `python -m nbconvert --to html --execute notebooks/data_audit.ipynb`. Open the generated notebooks/data_audit.html in a web browser to see the counts and charts. The audit runs independently of the app. Its early similarity example uses six min-max scaled features.
+- **Optional Last.fm cache regeneration.** Install `requirements-reproduction.txt` and supply your own Last.fm key as `API_KEY` in a local `.env` file next to this README. Run `python scripts/tags.py` to fill missing artists. For a full refresh, back up the bundled `cache.json` and move it out of the project folder before running the script. Current Last.fm tags can differ from the submitted snapshot and change recommendations.
 
-```sh
-python similar_songs_demo.py
-```
+## Methods and results
 
-Enter an artist and track name as they appear in the dataset. The demo prints the closest tracks.
+The recommender clips each audio feature at its 1st and 99th percentiles and standardizes it with a z-score. It weights loudness by 1.2, tempo by 0.7, and liveness by 0.5. A genre tag contributes an indicator of 2 when present and 0 when absent. Recommendations are ranked by Euclidean distance over this feature vector. The match percentage expresses distance relative to the median distance for the chosen track.
 
-## Data notes
+The preference model uses a one-class SVM trained on saved tracks. User Likes holds out 20% of those tracks in each of 20 splits and compares their rank percentiles against randomly scored candidates. The paper's reported numbers came from a collection of 25 saved songs. That collection is unavailable in this submission, so the walkthrough reproduces the evaluation procedure with your own saved tracks and yields different results.
 
-The CSV appears to be based on the [Spotify and YouTube dataset on Kaggle](https://www.kaggle.com/datasets/salvatorerastelli/spotify-and-youtube). Check the dataset notes for original sources and cite them in the final project. The file includes only the tracks in this dataset, so findings may not generalize to all music.
+## Files
+
+| Path | Purpose |
+| --- | --- |
+| `Capstone Paper.pdf` | Group report with methods, results, limitations, and references |
+| `scripts/main.py` | Streamlit entry point, login, and navigation |
+| `scripts/similar_songs_app.py`, `scripts/saved_songs.py`, `scripts/user_likes.py`, `scripts/about.py` | App pages |
+| `scripts/similar_songs_demo.py` | Similarity calculations shared by the app and command-line demo |
+| `scripts/tags.py`, `scripts/project_paths.py` | Optional tag cache generation and shared file locations |
+| `notebooks/data_audit.ipynb` | Data quality checks, exploratory plots, and early similarity example |
+| `cleaned_dataset.csv`, `cache.json`, `static/` | Dataset, artist tag snapshot, and app logo |
+
+The data comes from the [Spotify and YouTube dataset](https://www.kaggle.com/datasets/salvatorerastelli/spotify-and-youtube) and [Last.fm artist tags](https://www.last.fm/api/show/artist.getTopTags).
