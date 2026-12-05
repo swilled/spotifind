@@ -10,8 +10,10 @@ Spotifind is a music recommendation project. Its Streamlit app recommends songs 
 - `scripts/` contains the Streamlit app, recommendation logic, and demo.
 - `docs/possible project questions.md` lists project question ideas.
 - `docs/similar songs app.md` describes the song picker and recommender.
+- cache.json and .env are not included in the repository. See Setup.
 
 ## Run the app
+Go to last.fm/join if you do not already have an account and create a music API Key by going to last.fm/api, selecting "Get an API account." Submit the application form to receive your API key. Store this key in the .env file as API_KEY.
 
 Install the Python dependencies:
 
@@ -35,8 +37,6 @@ The recommender drops tracks missing any of nine audio features: danceability, e
 The app also scores recommendations against a user's saved tracks with a one-class SVM. The User Likes page repeatedly holds out part of the saved set, ranks the held-out tracks among candidates, and compares their average percentile rank with a random baseline. This is a small-data evaluation, not proof that the model predicts listening preferences reliably.
 
 The current repository does not include `cache.json`; the recommender needs that artist-to-tags JSON file alongside `cleaned_dataset.csv` to start.
-
-Go to last.fm/join if you do not already have an account and create a music API Key by going to last.fm/api, selecting "Get an API account." Submit the application form to receive your API key. Store this key in the .env file as API_KEY.
 
 ## Run the command-line demo
 
