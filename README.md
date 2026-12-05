@@ -6,7 +6,7 @@ SpotiFIND recommends songs similar to a track you choose. It uses nine audio fea
 
 ## 1. Set up and run the app
 
-Download the [SpotiFIND Final Submission ZIP](https://github.com/swilled/spotifind/blob/main/SpotiFIND%20Final%20Submission.zip) and extract it to a writable folder. Open a terminal in the extracted `SpotiFIND` folder, then use **Python 3.12**. Internet access is needed to install packages. The dataset and tag cache are included, so running the app requires no API key or external account.
+Download the [SpotiFIND Final Submission ZIP](https://github.com/swilled/spotifind/blob/main/SpotiFIND%20Final%20Submission.zip) and extract it to a writable folder. Open a terminal in the extracted `SpotiFIND` folder, then use **Python 3.12**. Internet access is needed to install packages. The dataset and tag cache are included, so running the app requires no API key or external account. A Last.fm API key is only needed to regenerate `cache.json`, which stores artist tags fetched from Last.fm.
 
 **Windows (PowerShell)**
 
