@@ -36,7 +36,7 @@ The app also scores recommendations against a user's saved tracks with a one-cla
 
 The current repository does not include `cache.json`; the recommender needs that artist-to-tags JSON file alongside `cleaned_dataset.csv` to start.
 
-Go to last.fm/join if you do not already have an account and create a music API Key by going to last.fm/api, selecting "Get an API account." Submit the application form to receive your API key. Store this key in a .env file as API_KEY.
+Go to last.fm/join if you do not already have an account and create a music API Key by going to last.fm/api, selecting "Get an API account." Submit the application form to receive your API key. Store this key in the .env file as API_KEY.
 
 ## Run the command-line demo
 
