@@ -35,7 +35,7 @@ The recommender drops tracks missing any of nine audio features: danceability, e
 
 The app also scores recommendations against a user's saved tracks with a one-class SVM. The User Likes page repeatedly holds out part of the saved set, ranks the held-out tracks among candidates, and compares their average percentile rank with a random baseline. This is a small-data evaluation, not proof that the model predicts listening preferences reliably.
 
-The current repository does not include `cache.json`; the recommender needs that artist-to-tags JSON file alongside `cleaned_dataset.csv` to start. These files will be created once you run the program and added tracks to 'Saved Songs.'
+The current repository does not include `cache.json`; the recommender needs that artist-to-tags JSON file alongside `cleaned_dataset.csv` to start. These files will be created once you run the program and add tracks to 'Saved Songs.'
 
 ## Run the command-line demo
 
