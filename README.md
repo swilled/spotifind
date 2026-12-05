@@ -1,5 +1,7 @@
 # SpotiFIND
 
+[SpotiFIND GitHub repository](https://github.com/swilled/spotifind)
+
 SpotiFIND recommends songs similar to a track you choose. It uses nine audio features and artist tags from Last.fm to rank tracks. It also uses the tracks you save to estimate how well recommendations fit your taste.
 
 ## 1. Set up and run the app
